@@ -1,0 +1,33 @@
+services:
+  rag-front:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: contextry-front
+    ports:
+      - "4321:4321" # Tu puerto deseado
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env
+    # PARA DESARROLLO (Escucha activa)
+    command: bun run dev --host 0.0.0.0
+    stdin_open: true
+    tty: true
+
+  # OPCIONAL: Puedes definir un servicio de "prod" para probar el build real
+  rag-front-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: contextry-front-prod
+    ports:
+      - "8080:4321"
+    # PARA PRODUCCIÓN (Sirve el build estático)
+    command: bun run preview --host 0.0.0.0
+
+networks:
+  default:
+    external:
+      name: contextry-network
