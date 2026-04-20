@@ -1,23 +1,79 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.ico" />
-        <meta name="generator" content={Astro.generator} />
-        <title>Astro Basics</title>
-    </head>
-    <body>
-        <slot />
-    </body>
-</html>
+---
+import "../styles/global.css";
+import type { Locale } from "../i18n";
+import { Sidebar } from "@islands/Sidebar";
+import { ClientRouter } from "astro:transitions";
+import { getSidebarItems } from "../config/navigation";
 
-<style>
-    html,
-    body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Locale;
+  alternates?: Array<{ lang: Locale; href: string }>;
+  activeTab?: string;
+}
+
+const {
+  title = "Contextry - RAG",
+  description = "Contextry RAG Engine",
+  lang = "en",
+  alternates = [],
+} = Astro.props;
+
+// Mock user for now
+const user = {
+  name: "Juan Pérez",
+  email: "juan@contextry.ai",
+};
+
+// Obtener la ruta actual para comparar con los hrefs
+const currentPath = Astro.url.pathname;
+
+const appVersion = import.meta.env.PUBLIC_APP_VERSION || "v1.0.0-dev";
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" href="/icon.ico" />
+    <link rel="preload" href="/icon.svg" as="image" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/assets/contextryIcon.png"
+      as="image"
+      type="image/png"
+    />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>Contextry - {title}</title>
+    <ClientRouter fallback="none" />
+    {
+      alternates.map(({ lang: l, href }) => (
+        <link rel="alternate" hreflang={l} href={href} />
+      ))
     }
-</style>
+  </head>
+  <body
+    class="bg-sx-bg text-sx-text antialiased min-h-screen flex"
+    transition:animate="none"
+  >
+    <Sidebar
+      client:load
+      items={getSidebarItems(currentPath)}
+      version={appVersion}
+    />
+    <main
+      id="main-content"
+      class="flex-1 overflow-auto bg-sx-bg transition-[padding] duration-300 ease-in-out"
+    >
+      <slot />
+    </main>
+
+    <script>
+      import "../lib/sidebar-sync";
+    </script>
+  </body>
+</html>

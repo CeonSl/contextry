@@ -1,75 +1,141 @@
 import { useEffect, useState } from "preact/hooks";
 import { api, apiCall } from "../lib/api";
-import type { Props } from "../types/health";
+import type { HealthResponse, Props } from "../types/health";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@components/ui/card";
+import { Badge } from "@components/ui/badge";
+import { Button } from "@components/ui/Button";
+import { en } from "../i18n/en";
 
-// El RPC deduce los tipos automáticamente, pero podemos extraer el tipo de la respuesta
+type ServiceStatus = "ok" | "degraded" | "error" | string;
 
-export default function HealthStatus({ initialData }: Props) {
+const SERVICE_ICONS: Record<string, string> = {
+    database: "📊",
+    storage: "💾",
+    ai_model: "🤖",
+};
+
+function serviceVariant(status: ServiceStatus): "success" | "warning" | "error" {
+    if (status === "ok") return "success";
+    if (status === "degraded") return "warning";
+    return "error";
+}
+
+function parseTimestamp(ts: string | number | undefined): string {
+    if (!ts) return "—";
+    try {
+        const d =
+            typeof ts === "number"
+                ? new Date(ts)
+                : isNaN(Number(ts))
+                    ? new Date(String(ts))
+                    : new Date(Number(ts));
+        return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch {
+        return "N/A";
+    }
+}
+
+
+export default function HealthStatus({ initialData, t = en.health }: Props) {
     const [data, setData] = useState(initialData);
-    const [formattedTimestamp, setFormattedTimestamp] = useState<string | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [formattedTimestamp, setFormattedTimestamp] = useState<string>(t.evaluating);
+    const [refreshing, setRefreshing] = useState(false);
 
     const checkHealth = async () => {
+        setRefreshing(true);
         try {
-            // Este log saldrá en el NAVEGADOR cuando se ejecute el intervalo
-            console.log("🔄 Re-chequeando salud desde el cliente...");
-            const res = await apiCall(api.health.$get());
+            const res: HealthResponse = await apiCall(api.health.$get());
             setData(res);
         } catch (error) {
             console.error("Error en re-chequeo:", error);
+        } finally {
+            setRefreshing(false);
         }
     };
 
-    // Formatea el timestamp cuando cambie y muestra un placeholder hasta que esté listo
     useEffect(() => {
-        if (!data?.timestamp) {
-            setFormattedTimestamp(null);
-            return;
-        }
-
-        let parsed: Date;
-        try {
-            if (typeof data.timestamp === "number") parsed = new Date(data.timestamp);
-            else if (!isNaN(Number(data.timestamp))) parsed = new Date(Number(data.timestamp));
-            else parsed = new Date(String(data.timestamp));
-        } catch (e) {
-            setFormattedTimestamp("N/A");
-            return;
-        }
-
-        const formatted = parsed.toLocaleTimeString();
-        setFormattedTimestamp(formatted);
+        setFormattedTimestamp(parseTimestamp(data?.timestamp));
     }, [data?.timestamp]);
 
     useEffect(() => {
-        // No llamamos a checkHealth inmediatamente porque ya tenemos initialData
         const interval = setInterval(checkHealth, 30000);
         return () => clearInterval(interval);
     }, []);
 
-    if (loading && !data) return <div className="animate-pulse text-zinc-500">Verificando sistemas...</div>;
+    const isHealthy = data?.status === "healthy";
+    const services = data?.services ? Object.entries(data.services) : [];
 
     return (
-        <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl max-w-md">
-            <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-lg text-white">Estado del Engine</h3>
-                <span className={`h-3 w-3 rounded-full ${data?.status === 'healthy' ? 'bg-emerald-500' : 'bg-red-500'}`} />
-            </div>
-
-            <div className="space-y-2">
-                {data && Object.entries(data.services).map(([service, status]) => (
-                    <div key={service} className="flex justify-between text-sm border-b border-zinc-800 pb-1">
-                        <span className="capitalize text-zinc-400">{service}</span>
-                        <span className={status === 'ok' ? 'text-emerald-400' : 'text-red-400 font-bold'}>
-                            {(status as any).toUpperCase()}
-                        </span>
+        <Card className="bg-sx-surface w-full max-w-sm">
+            {/* Header */}
+            <CardHeader>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <span className="text-sx-accent text-lg">⬡</span>
+                        <CardTitle className="text-sx-text">{t.engineName}</CardTitle>
                     </div>
-                ))}
-            </div>
+                    <Badge variant={isHealthy ? "success" : "error"}>
+                        <span
+                            className={`h-1.5 w-1.5 rounded-full ${isHealthy ? "bg-sx-success" : "bg-sx-error"} animate-pulse`}
+                        />
+                        {isHealthy ? t.statusOperational : t.statusDegraded}
+                    </Badge>
+                </div>
+                <CardDescription className="text-sx-muted/70 text-xs">
+                    {t.cardDescription}
+                </CardDescription>
+            </CardHeader>
 
-                <p className="mt-4 text-[10px] text-zinc-600 text-right font-mono">
-                Last Sync: {formattedTimestamp ?? "Evaluando..."}
-            </p>
-        </div>
+            {/* Services */}
+            <CardContent className="pt-0">
+                <p className="text-[10px] uppercase tracking-widest text-sx-accent/70 font-semibold mb-3">
+                    {t.servicesLabel}
+                </p>
+                <div className="flex flex-col gap-2">
+                    {services.map(([name, status]) => (
+                        <div
+                            key={name}
+                            className="flex items-center justify-between rounded-lg bg-sx-bg/60 px-3 py-2.5"
+                        >
+                            <div className="flex items-center gap-2">
+                                <span className="text-base">{SERVICE_ICONS[name] ?? "⚙"}</span>
+                                <span className="text-sm capitalize text-sx-muted">
+                                    {t.serviceNames[name as keyof typeof t.serviceNames] ?? name.replace("_", " ")}
+                                </span>
+                            </div>
+                            <Badge variant={serviceVariant(status as ServiceStatus)}>
+                                {(status as string).toUpperCase()}
+                            </Badge>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+
+            {/* Footer */}
+            <CardFooter className="justify-between border-t border-white/5 pt-3">
+                <span className="text-[10px] font-mono text-sx-muted/50">
+                    {t.lastSync}:{" "}
+                    <span className="text-sx-muted/80">
+                        {formattedTimestamp}
+                    </span>
+                </span>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={checkHealth}
+                    disabled={refreshing}
+                    className="text-[10px] uppercase tracking-widest text-sx-accent/60 hover:text-sx-accent h-auto px-2 py-1 cursor-pointer"
+                >
+                    {refreshing ? t.syncing : t.refresh}
+                </Button>
+            </CardFooter>
+        </Card>
     );
 }
