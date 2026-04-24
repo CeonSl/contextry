@@ -1,14 +1,5 @@
 export const ChatIcon = ({ className }: { className?: string }) => (
-    <svg
-        width="25px"
-        height="25px"
-        strokeWidth="1.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={className}
-    >
-        <path d="M7.5 22C10.5376 22 13 19.5376 13 16.5C13 13.4624 10.5376 11 7.5 11C4.46243 11 2 13.4624 2 16.5C2 17.5018 2.26783 18.441 2.7358 19.25L2.275 21.725L4.75 21.2642C5.55898 21.7322 6.49821 22 7.5 22Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-        <path d="M15.2824 17.8978C16.2587 17.7405 17.1758 17.4065 18 16.9297L21.6 17.6L20.9297 14C21.6104 12.8233 22 11.4571 22 10C22 5.58172 18.4183 2 14 2C9.97262 2 6.64032 4.97598 6.08221 8.84884" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+        <path fillRule="evenodd" clipRule="evenodd" d="M20 2H4C2.895 2 2 2.895 2 4V22L6 18H20C21.105 18 22 17.105 22 16V4C22 2.895 21.105 2 20 2ZM8 8C7.4477 8 7 8.4477 7 9C7 9.5523 7.4477 10 8 10H16C16.5523 10 17 9.5523 17 9C17 8.4477 16.5523 8 16 8H8ZM8 12C7.4477 12 7 12.4477 7 13C7 13.5523 7.4477 14 8 14H13C13.5523 14 14 13.5523 14 13C14 12.4477 13.5523 12 13 12H8Z" fill="currentColor" />
     </svg>
 );
