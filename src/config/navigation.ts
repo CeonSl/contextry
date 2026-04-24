@@ -1,21 +1,21 @@
-import type { SidebarItemData } from "../islands/Sidebar/types";
+import type { SidebarItemData } from "@islands/Sidebar";
 
 export const getSidebarItems = (currentPath: string): SidebarItemData[] => [
   {
     label: "Dashboard",
-    href: "/es",
+    href: "/es/admin",
     iconName: "dashboard",
-    active: currentPath === "/es" || currentPath === "/es/",
+    active: currentPath === "/es/admin",
   },
   {
     label: "Proyectos",
-    href: "/es/projects",
+    href: "/es/admin/projects",
     iconName: "projects",
     active: currentPath.includes("/projects"),
   },
   {
     label: "Chat",
-    href: "/es/chat",
+    href: "/es/admin/chat",
     iconName: "chat",
     active: currentPath.includes("/chat"),
   },
