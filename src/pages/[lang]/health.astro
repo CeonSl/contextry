@@ -11,12 +11,14 @@ import {
   getAlternateLinks,
   localizePath,
 } from "../../i18n";
+import LandingLayout from "../../layouts/LandingLayout.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const alternates = getAlternateLinks(Astro.url);
 
-const BASE_URL = import.meta.env.BACKEND_URL || "http://localhost:3000";
+import { DEFAULT_BACKEND_URL, ENV_KEYS } from "../../config/constants";
+const BASE_URL = import.meta.env[ENV_KEYS.BACKEND_URL] || DEFAULT_BACKEND_URL;
 const client = hc<AppRoutes>(BASE_URL);
 
 let initialData: HealthResponse | undefined;
@@ -28,7 +30,7 @@ try {
 }
 ---
 
-<Layout
+<LandingLayout
   title={t.meta.title}
   description={t.meta.description}
   lang={lang}
@@ -43,7 +45,7 @@ try {
         <img
           src="/assets/contextryIcon.png"
           class="absolute inset-0 w-full h-full"
-          onload="this.previousElementSibling.style.display='none'"
+          onload="if(this.previousElementSibling) this.previousElementSibling.style.display='none'"
         />
       </div>
       <span
@@ -63,4 +65,4 @@ try {
       {t.nav.backToHome}
     </Button>
   </main>
-</Layout>
+</LandingLayout>

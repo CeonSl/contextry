@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { api, apiCall } from "../lib/api";
+import { api } from "../lib/api";
 import type { HealthResponse, Props } from "../types/health";
 import {
     Card,
@@ -51,8 +51,8 @@ export default function HealthStatus({ initialData, t = en.health }: Props) {
     const checkHealth = async () => {
         setRefreshing(true);
         try {
-            const res: HealthResponse = await apiCall(api.health.$get());
-            setData(res);
+            const data = await api.fetchJson<HealthResponse>('/health');
+            setData(data);
         } catch (error) {
             console.error("Error en re-chequeo:", error);
         } finally {

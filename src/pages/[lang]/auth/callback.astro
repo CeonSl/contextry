@@ -1,0 +1,25 @@
+---
+import LandingLayout from "../../../layouts/LandingLayout.astro";
+import {
+  getLangFromUrl,
+  useTranslations,
+  getAlternateLinks,
+  localizePath,
+} from "../../../i18n";
+import AuthCallback from "@islands/AuthCallback";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const alternates = getAlternateLinks(Astro.url);
+
+const redirectTo = localizePath("/", lang);
+---
+
+<LandingLayout
+  title={t.meta.title}
+  description={t.meta.description}
+  lang={lang}
+  alternates={alternates}
+>
+  <AuthCallback client:load redirectPath={redirectTo} t={t} />
+</LandingLayout>

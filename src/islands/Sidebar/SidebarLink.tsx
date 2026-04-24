@@ -1,6 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
 import { cn } from "@lib/utils";
-import type { SidebarItemData } from "./types";
+import type { SidebarItemData } from "../../types/sidebar";
 import { IconRenderer } from "./IconRenderer";
 
 export const SidebarLink = ({
@@ -26,7 +25,6 @@ export const SidebarLink = ({
                 {iconName ? (
                     <IconRenderer
                         name={iconName}
-                        active={active!}
                         className={cn(active ? "text-gray-200" : "text-sx-accent/80 group-hover:text-sx-accent")}
                     />
                 ) : (

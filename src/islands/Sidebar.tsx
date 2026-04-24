@@ -1,6 +1,6 @@
 import { cn } from "@lib/utils";
 import { SidebarLink } from "./Sidebar/SidebarLink";
-export type { SidebarItemData, SidebarProps } from "./Sidebar/types";
+export type { SidebarItemData, SidebarProps } from "../types/sidebar";
 import { useStore } from "@nanostores/preact";
 import { userStore } from "../stores/user";
 import type { SidebarProps } from "./Sidebar";

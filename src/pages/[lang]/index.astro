@@ -1,10 +1,295 @@
 ---
-import Layout from "../../layouts/Layout.astro";
+import { GoogleLoginButton } from "@islands/GoogleLoginButton";
+import {
+  getLangFromUrl,
+  getAlternateLinks,
+  useTranslations,
+  localizePath,
+} from "../../i18n";
+import LandingLayout from "../../layouts/LandingLayout.astro";
+import {
+  APP_NAME,
+  ICON_PATH,
+  DEFAULT_BACKEND_URL,
+  STACK_PILLS,
+  ENV_KEYS,
+} from "../../config/constants";
+import { RagIcon } from "@components/icons/RagIcon";
+import { GeminiIcon } from "@components/icons/GeminiIcon";
+import { CacheIcon } from "@components/icons/CacheIcon";
+import { RolesIcon } from "@components/icons/RolesIcon";
+import { FileIcon } from "@components/icons/FileIcon";
+import { GridIcon } from "@components/icons/GridIcon";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const alternates = getAlternateLinks(Astro.url);
+
+const GOOGLE_CLIENT_ID =
+  import.meta.env[ENV_KEYS.PUBLIC_GOOGLE_CLIENT_ID] ?? "";
+const BACKEND_URL =
+  import.meta.env[ENV_KEYS.PUBLIC_BACKEND_URL] ?? DEFAULT_BACKEND_URL;
+
+type FeatureKey = "rag" | "gemini" | "cache" | "roles" | "files" | "projects";
+
+const featureIcons: Record<
+  FeatureKey,
+  (_props: { className?: string }) => any
+> = {
+  rag: RagIcon,
+  gemini: GeminiIcon,
+  cache: CacheIcon,
+  roles: RolesIcon,
+  files: FileIcon,
+  projects: GridIcon,
+};
+
+const featureKeys: FeatureKey[] = [
+  "rag",
+  "gemini",
+  "cache",
+  "roles",
+  "files",
+  "projects",
+];
 ---
 
-<Layout title="Dashboard" activeTab="dashboard">
-  <div class="p-8">
-    <h1 class="text-3xl font-bold text-sx-text">Dashboard</h1>
-    <p class="text-sx-muted mt-2">Welcome to Contextry RAG Control Panel.</p>
-  </div>
-</Layout>
+<LandingLayout
+  title={t.meta.title}
+  description={t.meta.description}
+  lang={lang}
+  alternates={alternates}
+>
+  <!-- NAV -->
+  <nav
+    class="sticky top-0 z-50 border-b border-white/5 bg-sx-bg/70 backdrop-blur-xl"
+  >
+    <div class="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img src={ICON_PATH} alt={APP_NAME} class="h-7 w-7 rounded-md" />
+        <span class="font-semibold text-sx-text tracking-tight">{APP_NAME}</span
+        >
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- lang switcher -->
+        {
+          ["en", "es"].map((l) => (
+            <a
+              href={localizePath("/", l as "en" | "es")}
+              class={`text-xs px-2 py-1 rounded-md transition-colors ${lang === l ? "bg-white/10 text-sx-text" : "text-sx-muted hover:text-sx-text"}`}
+            >
+              {l.toUpperCase()}
+            </a>
+          ))
+        }
+        <GoogleLoginButton
+          client:load
+          label={t.landing.loginButton}
+          clientId={GOOGLE_CLIENT_ID}
+          backendUrl={BACKEND_URL}
+        />
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <!-- ambient glow -->
+    <div class="pointer-events-none absolute inset-0 -z-10">
+      <div
+        class="absolute left-1/2 top-0 -translate-x-1/2 w-[900px] h-[500px] rounded-full bg-[oklch(0.45_0.15_264/0.12)] blur-3xl"
+      >
+      </div>
+      <div
+        class="absolute right-0 bottom-0 w-[400px] h-[400px] rounded-full bg-[oklch(0.62_0.2_40/0.07)] blur-3xl"
+      >
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-4xl px-6 pt-28 pb-20 text-center">
+      <!-- badge -->
+      <div
+        class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-sx-muted mb-8 backdrop-blur-sm"
+      >
+        <span
+          class="inline-block w-1.5 h-1.5 rounded-full bg-sx-accent animate-pulse"
+        ></span>
+        {t.landing.badge}
+      </div>
+
+      <h1
+        class="text-5xl md:text-7xl font-bold tracking-tight leading-[1.07] mb-6 text-sx-text"
+      >
+        {t.landing.heroTitle}
+        <br />
+        <span
+          class="bg-gradient-to-r from-sx-text via-sx-accent to-sx-accent-dark bg-clip-text text-transparent"
+        >
+          {t.landing.heroTitleAccent}
+        </span>
+      </h1>
+
+      <p
+        class="text-lg md:text-xl text-sx-muted max-w-2xl mx-auto mb-10 leading-relaxed"
+      >
+        {t.landing.heroSubtitle}
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <GoogleLoginButton
+          client:load
+          label={t.landing.loginButton}
+          clientId={GOOGLE_CLIENT_ID}
+          backendUrl={BACKEND_URL}
+        />
+        <a
+          href="#features"
+          class="text-sx-muted hover:text-sx-text text-sm transition-colors"
+        >
+          {t.landing.learnMore}
+        </a>
+      </div>
+    </div>
+
+    <!-- hero illustration: chat mockup -->
+    <div class="mx-auto max-w-3xl px-6 pb-24">
+      <div
+        class="rounded-2xl border border-white/8 bg-sx-surface/60 backdrop-blur-sm p-6 shadow-2xl"
+      >
+        <div class="flex items-center gap-2 mb-5">
+          <div class="w-3 h-3 rounded-full bg-sx-error/70"></div>
+          <div class="w-3 h-3 rounded-full bg-sx-warning/70"></div>
+          <div class="w-3 h-3 rounded-full bg-sx-success/70"></div>
+          <span class="ml-2 text-sx-muted text-xs font-mono"
+            >POST /api/chat</span
+          >
+        </div>
+        <div class="space-y-3 font-mono text-sm">
+          <div class="flex gap-3">
+            <span class="text-sx-accent shrink-0">›</span>
+            <span class="text-sx-muted">{t.landing.questionText}</span>
+          </div>
+          <div class="h-px bg-white/5"></div>
+          <div class="flex gap-3">
+            <span class="text-sx-success shrink-0">←</span>
+            <span class="text-sx-text leading-relaxed">
+              {t.landing.answerText}
+              <span class="text-sx-accent">{t.landing.answerText_bold}</span>{
+                t.landing.answerText_2
+              }
+            </span>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="text-[10px] text-sx-muted/60 font-mono"
+              >cache: miss · vectors: 4 chunks · model: gemini-3-flash</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="mx-auto max-w-6xl px-6 py-24">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-sx-text mb-4">
+        {t.landing.featuresTitle}
+      </h2>
+      <p class="text-sx-muted max-w-xl mx-auto">{t.landing.featuresSubtitle}</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {
+        featureKeys.map((key) => {
+          const f = t.landing.features[key];
+          const Icon = featureIcons[key];
+          return (
+            <div class="group rounded-2xl border border-white/6 bg-sx-surface/40 p-6 hover:border-white/12 hover:bg-sx-surface/60 transition-all duration-200 backdrop-blur-sm">
+              <div class="w-10 h-10 rounded-xl bg-sx-accent/10 border border-sx-accent/20 flex items-center justify-center text-sx-accent mb-4 group-hover:bg-sx-accent/15 transition-colors">
+                <Icon className="w-6 h-6" />
+              </div>
+              <h3 class="font-semibold text-sx-text mb-2">{f.title}</h3>
+              <p class="text-sx-muted text-sm leading-relaxed">{f.desc}</p>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="mx-auto max-w-4xl px-6 py-24">
+    <h2 class="text-3xl md:text-4xl font-bold text-sx-text text-center mb-16">
+      {t.landing.howTitle}
+    </h2>
+
+    <div class="relative">
+      <!-- vertical line -->
+      <div
+        class="absolute left-6 top-0 bottom-0 w-px bg-white/8 hidden md:block"
+      >
+      </div>
+
+      <div class="space-y-10">
+        {
+          t.landing.howSteps.map((step) => (
+            <div class="flex gap-8 items-start">
+              <div class="shrink-0 w-12 h-12 rounded-full border border-sx-accent/30 bg-sx-accent/10 flex items-center justify-center text-sx-accent font-bold text-sm font-mono z-10">
+                {step.step}
+              </div>
+              <div class="pt-2">
+                <h3 class="font-semibold text-sx-text text-lg mb-1">
+                  {step.title}
+                </h3>
+                <p class="text-sx-muted leading-relaxed">{step.desc}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK PILLS -->
+  <section class="mx-auto max-w-4xl px-6 py-10">
+    <div class="flex flex-wrap gap-3 justify-center">
+      {
+        STACK_PILLS.map(({ name, Icon }) => (
+          <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-white/8 bg-white/4 text-sx-muted">
+            <Icon className="w-3.5 h-3.5" />
+            {name}
+          </span>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="mx-auto max-w-3xl px-6 py-28 text-center">
+    <div
+      class="rounded-3xl border border-white/8 bg-sx-surface/40 backdrop-blur-sm px-8 py-16 relative overflow-hidden"
+    >
+      <!-- glow inside card -->
+      <div
+        class="pointer-events-none absolute inset-0 -z-10 rounded-3xl bg-gradient-to-br from-[oklch(0.45_0.15_264/0.08)] to-[oklch(0.62_0.2_40/0.06)]"
+      >
+      </div>
+
+      <h2 class="text-3xl md:text-4xl font-bold text-sx-text mb-3">
+        {t.landing.ctaTitle}
+      </h2>
+      <p class="text-sx-muted mb-8">{t.landing.ctaSubtitle}</p>
+      <GoogleLoginButton
+        client:load
+        label={t.landing.ctaButton}
+        clientId={GOOGLE_CLIENT_ID}
+        backendUrl={BACKEND_URL}
+      />
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/5 py-8 text-center">
+    <p class="text-sx-muted text-sm">{t.landing.footer}</p>
+  </footer>
+</LandingLayout>

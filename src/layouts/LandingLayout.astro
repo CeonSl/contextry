@@ -1,0 +1,66 @@
+---
+import "../styles/global.css";
+import type { Locale } from "../i18n";
+import { ClientRouter } from "astro:transitions";
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Locale;
+  alternates?: Array<{ lang: Locale; href: string }>;
+}
+
+const {
+  title = "Contextry — AI Document Intelligence",
+  description = "RAG Engine for intelligent document management. Upload, index and query your documents using Gemini AI.",
+  lang = "en",
+  alternates = [],
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" href="/icon.ico" />
+    <link rel="preload" href="/icon.svg" as="image" type="image/svg+xml" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/DM_Sans/DMSans-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/DM_Sans/DMSans-Italic-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/assets/contextryIcon.png"
+      as="image"
+      type="image/png"
+    />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <ClientRouter fallback="none" />
+    {
+      alternates.map(({ lang: l, href }) => (
+        <link rel="alternate" hreflang={l} href={href} />
+      ))
+    }
+  </head>
+  <body
+    class="bg-sx-bg text-sx-text antialiased min-h-screen"
+    transition:animate="none"
+  >
+    <slot />
+  </body>
+</html>

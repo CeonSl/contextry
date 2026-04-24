@@ -4,6 +4,7 @@ import type { Locale } from "../i18n";
 import { Sidebar } from "@islands/Sidebar";
 import { ClientRouter } from "astro:transitions";
 import { getSidebarItems } from "../config/navigation";
+import { APP_NAME, DEFAULT_APP_VERSION, ENV_KEYS } from "../config/constants";
 
 interface Props {
   title?: string;
@@ -14,8 +15,8 @@ interface Props {
 }
 
 const {
-  title = "Contextry - RAG",
-  description = "Contextry RAG Engine",
+  title = `${APP_NAME} - RAG`,
+  description = `${APP_NAME} RAG Engine`,
   lang = "en",
   alternates = [],
 } = Astro.props;
@@ -29,7 +30,8 @@ const user = {
 // Obtener la ruta actual para comparar con los hrefs
 const currentPath = Astro.url.pathname;
 
-const appVersion = import.meta.env.PUBLIC_APP_VERSION || "v1.0.0-dev";
+const appVersion =
+  import.meta.env[ENV_KEYS.PUBLIC_APP_VERSION] || DEFAULT_APP_VERSION;
 ---
 
 <!doctype html>
@@ -45,6 +47,20 @@ const appVersion = import.meta.env.PUBLIC_APP_VERSION || "v1.0.0-dev";
       href="/assets/contextryIcon.png"
       as="image"
       type="image/png"
+    />
+    <link
+      rel="preload"
+      href="/fonts/DM_Sans/DMSans-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/DM_Sans/DMSans-Italic-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />

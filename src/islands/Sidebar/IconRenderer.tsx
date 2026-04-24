@@ -1,20 +1,19 @@
 import { DashboardIcon } from "@components/icons/DashboardIcon";
-import { BrainIcon } from "@components/icons/BrainIcon";
 import { ChatIcon } from "@components/icons/ChatIcon";
+import { ProjectsIcon } from "@components/icons/ProjectIcon";
 
 interface IconRendererProps {
     name: string;
-    active: boolean;
     className?: string;
 }
 
-export const IconRenderer = ({ name, active, className }: IconRendererProps) => {
+export const IconRenderer = ({ name, className }: IconRendererProps) => {
     const defaultClassName = "w-full h-full";
     const combinedClassName = className ? `${defaultClassName} ${className}` : defaultClassName;
 
     switch (name) {
         case "projects":
-            return <BrainIcon className={combinedClassName} />;
+            return <ProjectsIcon className={combinedClassName} />;
         case "dashboard":
             return <DashboardIcon className={combinedClassName} />;
         case "chat":
